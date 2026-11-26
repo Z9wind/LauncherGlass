@@ -3,6 +3,7 @@ package io.github.liuran001.launcherglass;
 import android.app.Activity;
 import android.app.Instrumentation;
 import android.util.Log;
+import android.view.View;
 
 import io.github.libxposed.api.XposedModule;
 import io.github.libxposed.api.XposedModuleInterface;
@@ -47,6 +48,47 @@ public class LauncherGlassModule extends XposedModule {
             log(android.util.Log.INFO, "hooked Instrumentation.callActivityOnResume");
         } catch (Throwable t) {
             logErr("install resume hook failed", t);
+        }
+        hookAttach();
+    }
+
+    /**
+     * Binds the glass the moment a target view is attached, so a window resize
+     * (split screen, floating window) cannot show the stock white plate for a
+     * frame while waiting for the next layout scan.
+     */
+    private void hookAttach() {
+        try {
+            Class<?> attachInfo = null;
+            for (Class<?> c : View.class.getDeclaredClasses()) {
+                if (c.getSimpleName().equals("AttachInfo")) {
+                    attachInfo = c;
+                    break;
+                }
+            }
+            if (attachInfo == null) {
+                return;
+            }
+            Method m = View.class.getDeclaredMethod(
+                    "dispatchAttachedToWindow", attachInfo, int.class);
+            m.setAccessible(true);
+            hook(m)
+                    .setExceptionMode(ExceptionMode.PROTECTIVE)
+                    .intercept(chain -> {
+                        Object result = chain.proceed();
+                        try {
+                            Object self = chain.getThisObject();
+                            if (self instanceof View) {
+                                GlassInstaller.onViewAttached((View) self);
+                            }
+                        } catch (Throwable t) {
+                            logErr("attach callback failed", t);
+                        }
+                        return result;
+                    });
+            log(android.util.Log.INFO, "hooked View.dispatchAttachedToWindow");
+        } catch (Throwable t) {
+            logErr("attach hook failed", t);
         }
     }
 

@@ -54,6 +54,22 @@ final class GlassInstaller {
     private GlassInstaller() {
     }
 
+    /** Called from the attach hook, before the view is ever drawn. */
+    static void onViewAttached(View v) {
+        if (!GlassConfig.enabled) {
+            return;
+        }
+        int kind = kindOf(v);
+        if (kind < 0 || isBound(v)) {
+            return;
+        }
+        // The short-bar filter needs measured size; leave it to the scan.
+        if (kind == GlassDrawable.KIND_BAR && (v.getWidth() <= 0 || v.getHeight() <= 0)) {
+            return;
+        }
+        bind(v, kind);
+    }
+
     static void schedule(Activity activity) {
         if (activity == null) {
             return;
