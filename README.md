@@ -1,12 +1,12 @@
 # Launcher Glass（僞）
 
-ColorOS / OPPO 桌面（`com.android.launcher`）的液态玻璃 LSPosed 模块。
+适配一加平板pro上ColorOS桌面（`com.android.launcher`）的液态玻璃 LSPosed 模块。
 
 把桌面上三个"透明白色"控件换成液态玻璃：
 
 - 文件夹背景 `com.android.launcher3.folder.FolderRoundImageView`
-- 任务栏 / 顶部横条 `com.android.launcher3.ShortcutAndWidgetContainer`（只认矮横条）
-- 分页指示器 / 桌面下方按钮 `com.android.launcher.pageindicators.OplusPageIndicator`
+- 任务栏 / 顶部横条 `com.android.launcher3.ShortcutAndWidgetContainer`
+- 分页指示器 `com.android.launcher.pageindicators.OplusPageIndicator`
 
 ## 原理
 
@@ -17,11 +17,11 @@ ColorOS / OPPO 桌面（`com.android.launcher`）的液态玻璃 LSPosed 模块�
         → 顶部高光 → 1dp 镜面描边 → 半透明底色
 ```
 
-不 hook 绘制路径：直接替换 View 的 `background` / `ImageView` 的 `src`，
+直接替换 View 的 `background` / `ImageView` 的 `src`，
 由 `Instrumentation.callActivityOnResume` 触发安装，`OnGlobalLayoutListener` 补装新实例。
 
 背板取系统壁纸（`WallpaperManager`），按屏幕 CENTER_CROP 映射。
-这是"壁纸层玻璃"，不是实时内容采样——玻璃下方若压着图标不会被扭曲。
+伪液态，非实时内容采样。←做不到（）
 
 ## 版本
 
@@ -30,7 +30,7 @@ ColorOS / OPPO 桌面（`com.android.launcher`）的液态玻璃 LSPosed 模块�
 | v0.2.3 | 23 | 原参数：模糊 9dp，折射 18dp，饱和度 1.6 |
 | v0.2.4 | 24 | 调亮：模糊 8dp，折射 24dp，饱和度 1.7，高光更强 |
 
-两个版本包名相同，同时只能装一个。
+两个版本包名相同，只做高光亮度的区别。
 
 ## 构建
 
@@ -50,7 +50,7 @@ ColorOS / OPPO 桌面（`com.android.launcher`）的液态玻璃 LSPosed 模块�
 
 1. 安装 APK
 2. LSPosed 启用模块，作用域勾选「桌面」
-3. 强制停止桌面或重启手机
+3. 重启桌面
 4. 日志：`logcat -s LauncherGlass`
 
 ## 参数
@@ -68,8 +68,8 @@ ColorOS / OPPO 桌面（`com.android.launcher`）的液态玻璃 LSPosed 模块�
 
 ## 已知限制
 
-- 只采样壁纸，不采样玻璃下方的实时图标/widget
-- 动态壁纸、壁纸滚动未适配
+- 只采样壁纸
+- 仅适配静态壁纸
 - 「桌面下方按钮」切换为搜索/小布助手时，系统的白色自绘覆盖层无法从 drawable 层清除
 
 ## 致谢
