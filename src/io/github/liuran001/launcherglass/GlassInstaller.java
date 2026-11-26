@@ -46,28 +46,9 @@ final class GlassInstaller {
     private static final WeakHashMap<View, Boolean> WATCHED = new WeakHashMap<>();
     private static final List<View> FOUND = new ArrayList<>();
 
-    /** Re-scan cadence while a layout keeps firing. */
-    private static final long SCAN_THROTTLE_MS = 80;
-
     private static long sLastScan;
 
     private GlassInstaller() {
-    }
-
-    /** Called from the attach hook, before the view is ever drawn. */
-    static void onViewAttached(View v) {
-        if (!GlassConfig.enabled) {
-            return;
-        }
-        int kind = kindOf(v);
-        if (kind < 0 || isBound(v)) {
-            return;
-        }
-        // The short-bar filter needs measured size; leave it to the scan.
-        if (kind == GlassDrawable.KIND_BAR && (v.getWidth() <= 0 || v.getHeight() <= 0)) {
-            return;
-        }
-        bind(v, kind);
     }
 
     static void schedule(Activity activity) {
@@ -98,20 +79,11 @@ final class GlassInstaller {
             WATCHED.put(decor, Boolean.TRUE);
             decor.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
                 long now = SystemClock.uptimeMillis();
-                if (now - sLastScan < SCAN_THROTTLE_MS) {
+                if (now - sLastScan < 250) {
                     return;
                 }
                 sLastScan = now;
                 scan(decor);
-            });
-            // Split screen, floating windows and rotation resize the window and
-            // rebuild the launcher's views; re-bind without waiting for the
-            // throttle so the stock white plate is not visible for a frame.
-            decor.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-                if (r - l != or - ol || b - t != ob - ot) {
-                    sLastScan = 0;
-                    scan(decor);
-                }
             });
         }
         scan(decor);
