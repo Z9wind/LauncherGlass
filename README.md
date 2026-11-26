@@ -2,6 +2,12 @@
 
 适配一加平板pro上ColorOS桌面（`com.android.launcher`）的液态玻璃 LSPosed 模块。
 
+>  本项目由 AI 辅助制作
+
+<img width="8192" height="3864" alt="44e1199fe940814d0a3dc9e0f8f515b3" src="https://github.com/user-attachments/assets/9d4ec57d-fd7a-4ff3-90b6-d2c4193d7412" />
+
+> 预览桌面壁纸来源于X @BBpuppie https://x.com/BBpuppie
+
 把桌面上三个"透明白色"控件换成液态玻璃：
 
 - 文件夹背景 `com.android.launcher3.folder.FolderRoundImageView`
